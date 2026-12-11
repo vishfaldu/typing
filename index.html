@@ -1,0 +1,500 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>IELTS Essay Typing</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Source+Serif+4:wght@400;600&display=swap">
+<style>
+:root {
+  --bg: #f6f5f1; --fg: #1d1f1c; --mute: #6f736b; --card: #ffffff; --line: #e2e0d8;
+  --accent: #0f766e; --bad: #b91c1c; --badbg: #fde2e2; --curbg: #cdeae5; --focus: #fff4c2; --warn: #92400e;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #14171a; --fg: #ecebe6; --mute: #9ca39a; --card: #1d2226; --line: #2c3339;
+    --accent: #5eead4; --bad: #f87171; --badbg: #4a1d1d; --curbg: #1f3b39; --focus: #3a3420; --warn: #fcd34d; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #14171a; --fg: #ecebe6; --mute: #9ca39a; --card: #1d2226; --line: #2c3339;
+  --accent: #5eead4; --bad: #f87171; --badbg: #4a1d1d; --curbg: #1f3b39; --focus: #3a3420; --warn: #fcd34d; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: var(--bg); color: var(--fg);
+  font-family: Inter, system-ui, sans-serif; font-size: 15px; line-height: 1.5;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.wrap { max-width: 860px; margin: 0 auto; padding-block: 24px 48px; display: grid; gap: 16px; }
+h1 { font-size: 1.35rem; margin: 0; letter-spacing: -0.01em; }
+h2 { font-size: 1rem; margin: 0 0 10px; }
+.sub { color: var(--mute); font-size: 0.9rem; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 18px; min-width: 0; }
+.row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.between { justify-content: space-between; }
+select, button, input {
+  font: inherit; color: var(--fg); background: var(--card); border: 1px solid var(--line);
+  border-radius: 8px; padding: 8px 12px; min-height: 40px;
+}
+button { cursor: pointer; }
+button.primary { background: var(--accent); color: #fff; border-color: transparent; font-weight: 600; }
+button:disabled { opacity: 0.6; cursor: default; }
+button[aria-pressed="true"] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); color: var(--accent); font-weight: 600; }
+button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.field { display: grid; gap: 6px; }
+.field label { font-size: 0.85rem; color: var(--mute); }
+.field input { width: 100%; }
+.msg { font-size: 0.9rem; min-height: 1.2em; }
+.msg.err { color: var(--bad); }
+.msg.ok { color: var(--accent); }
+.filters { display: grid; gap: 10px; }
+.filter-line { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.filter-line > span { color: var(--mute); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.05em; margin-right: 4px; min-width: 64px; }
+.filter-line button { padding: 6px 10px; min-height: 34px; font-size: 0.88rem; }
+.list { display: flex; flex-wrap: wrap; gap: 6px; }
+.meta { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 10px; }
+.tag { border: 1px solid var(--line); border-radius: 999px; padding: 2px 9px; font-size: 0.78rem; color: var(--mute); }
+.tag.band { color: var(--accent); border-color: var(--accent); }
+.prompt { font-weight: 600; margin: 0 0 10px; }
+.focus { background: var(--focus); border-radius: 8px; padding: 8px 12px; font-size: 0.9rem; margin: 0 0 12px; }
+.vocab { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 14px; }
+.vocab span { border-bottom: 2px dotted var(--accent); padding: 0 2px; font-size: 0.9rem; }
+#essay {
+  font-family: "Source Serif 4", Georgia, serif; font-size: 1.12rem; line-height: 1.95;
+  white-space: pre-wrap; word-wrap: break-word; color: var(--mute); outline: none; margin: 0;
+}
+#essay span.ok { color: var(--fg); }
+#essay span.bad { color: var(--bad); background: var(--badbg); border-radius: 3px; }
+#essay span.cur { background: var(--curbg); border-bottom: 2px solid var(--accent); border-radius: 2px; color: var(--fg); }
+.hint { color: var(--mute); font-size: 0.85rem; margin-top: 12px; }
+.stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+.stat { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 12px; min-width: 0; }
+.stat b { display: block; font-size: 1.4rem; font-variant-numeric: tabular-nums; }
+.stat span { color: var(--mute); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; }
+.bars { display: flex; align-items: flex-end; gap: 6px; height: 130px; border-bottom: 1px solid var(--line); padding-bottom: 4px; }
+.bar-wrap { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: flex-end; height: 100%; }
+.bar { background: var(--accent); border-radius: 4px 4px 0 0; opacity: 0.85; width: 100%; }
+.bar-label { font-size: 0.7rem; color: var(--mute); text-align: center; font-variant-numeric: tabular-nums; margin-top: 4px; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { border: 1px solid var(--line); border-radius: 999px; padding: 4px 10px; font-size: 0.9rem; font-variant-numeric: tabular-nums; }
+.chip b { color: var(--bad); }
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 0.88rem; font-variant-numeric: tabular-nums; }
+td, th { text-align: left; padding: 7px 4px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+th { color: var(--mute); font-weight: 600; font-size: 0.78rem; }
+.hidden { display: none !important; }
+.result-big { font-size: 1.1rem; font-weight: 600; }
+.account { font-size: 0.85rem; color: var(--mute); }
+@media (max-width: 560px) { .stats { grid-template-columns: repeat(2, 1fr); } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="row between">
+    <div>
+      <h1>IELTS Essay Typing</h1>
+      <div class="sub" id="tagline">Type the whole essay. Wrong keys turn red. Press Enter at the end of each paragraph.</div>
+    </div>
+    <div class="row account hidden" id="account-bar">
+      <span id="account-email"></span>
+      <button id="signout">Sign out</button>
+    </div>
+  </header>
+
+  <!-- Loading -->
+  <section id="view-loading" class="card">
+    <div class="sub">Loading...</div>
+  </section>
+
+  <!-- Sign in / sign up -->
+  <section id="view-auth" class="card hidden" aria-label="Sign in">
+    <h2 id="auth-title">Sign in</h2>
+    <form id="auth-form" class="filters" style="gap:12px">
+      <div class="field hidden" id="name-field">
+        <label for="name">Full name</label>
+        <input id="name" autocomplete="name">
+      </div>
+      <div class="field">
+        <label for="email">Email</label>
+        <input id="email" type="email" autocomplete="email" required>
+      </div>
+      <div class="field">
+        <label for="password">Password (at least 6 characters)</label>
+        <input id="password" type="password" autocomplete="current-password" minlength="6" required>
+      </div>
+      <div class="row">
+        <button class="primary" id="auth-submit" type="submit">Sign in</button>
+        <button type="button" id="auth-toggle">New student? Create an account</button>
+      </div>
+      <div class="msg" id="auth-msg" role="status"></div>
+    </form>
+  </section>
+
+  <!-- Waiting for approval -->
+  <section id="view-pending" class="card hidden" aria-label="Waiting for approval">
+    <h2>Your account is waiting for approval</h2>
+    <p class="sub" style="margin:0 0 12px">Your teacher has to approve new accounts before you can open the practice. You don't need to do anything else. Come back later and sign in again.</p>
+    <button id="pending-signout">Sign out</button>
+  </section>
+
+  <!-- The practice app -->
+  <div id="view-app" class="hidden" style="display:grid; gap:16px">
+
+    <section class="card filters" aria-label="Filter essays">
+      <div class="filter-line"><span>Topic</span><div class="list" id="f-topic"></div></div>
+      <div class="filter-line"><span>Type</span><div class="list" id="f-type"></div></div>
+      <div class="filter-line"><span>Band</span><div class="list" id="f-band"></div></div>
+      <div class="filter-line"><span>Essay</span><select id="pick" aria-label="Choose essay" style="flex:1; min-width:0"></select></div>
+    </section>
+
+    <section class="card" aria-label="Essay to type">
+      <div class="meta" id="meta"></div>
+      <p class="prompt" id="prompt"></p>
+      <div class="focus" id="focus"></div>
+      <div class="sub" style="margin-bottom:6px">Useful words in this essay</div>
+      <div class="vocab" id="vocab"></div>
+      <div class="row between" style="margin-bottom:10px">
+        <div class="sub" id="wc"></div>
+        <button id="restart">Restart this essay</button>
+      </div>
+      <pre id="essay" tabindex="0" aria-label="Essay to type"></pre>
+      <div class="hint">Click the essay, or start typing. Backspace fixes a mistake.</div>
+    </section>
+
+    <section class="stats" aria-label="Live stats">
+      <div class="stat"><span>Time</span><b id="s-time">0:00</b></div>
+      <div class="stat"><span>Speed (WPM)</span><b id="s-wpm">0</b></div>
+      <div class="stat"><span>Accuracy</span><b id="s-acc">100%</b></div>
+      <div class="stat"><span>Mistakes</span><b id="s-miss">0</b></div>
+    </section>
+
+    <section id="result" class="card hidden" aria-live="polite"></section>
+
+    <section class="card" aria-label="Progress">
+      <div class="row between" style="margin-bottom:12px">
+        <h2 style="margin:0">Your progress</h2>
+        <button id="clear">Clear my history</button>
+      </div>
+      <div class="stats" id="summary" style="margin-bottom:16px"></div>
+      <h2>Speed in recent sessions</h2>
+      <div class="bars" id="bars"></div>
+      <div class="sub" style="margin:8px 0 18px">Each bar is one session, oldest on the left.</div>
+      <h2>Letters you mistype most</h2>
+      <div class="chips" id="missed" style="margin-bottom:18px"></div>
+      <h2>Recent sessions</h2>
+      <div class="table-wrap"><table><thead><tr><th>Date</th><th>Essay</th><th>WPM</th><th>Accuracy</th><th>Mistakes</th></tr></thead><tbody id="hist"></tbody></table></div>
+    </section>
+  </div>
+</div>
+
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const TOPIC_NAMES = { education: "Education", technology: "Technology", environment: "Environment", government: "Government", crime: "Crime", health: "Health", work: "Work", transport: "Transport", media: "Media", globalization: "Globalization" };
+const TYPE_NAMES = { opinion: "Opinion", "non-opinion": "Non-opinion" };
+
+const sb = supabase.createClient(APP_CONFIG.url, APP_CONFIG.anonKey);
+let USER = null;
+let ESSAYS = [];
+let SESSIONS = [];   // oldest first
+let filter = { topic: "all", type: "all", band: "all" };
+let cur = null, typed = [], keys = 0, miss = 0, start = 0, end = 0, done = false, missMap = {};
+
+function showView(name) {
+  ["loading", "auth", "pending", "app"].forEach(v => $("view-" + v).classList.toggle("hidden", v !== name));
+  $("account-bar").classList.toggle("hidden", !USER);
+}
+
+// ---------- Sign in, sign up, and the approval gate ----------
+let authMode = "signin";
+function setAuthMode(mode) {
+  authMode = mode;
+  const up = mode === "signup";
+  $("auth-title").textContent = up ? "Create your account" : "Sign in";
+  $("auth-submit").textContent = up ? "Create account" : "Sign in";
+  $("auth-toggle").textContent = up ? "Already have an account? Sign in" : "New student? Create an account";
+  $("name-field").classList.toggle("hidden", !up);
+  $("password").autocomplete = up ? "new-password" : "current-password";
+  $("auth-msg").textContent = "";
+}
+$("auth-toggle").onclick = () => setAuthMode(authMode === "signin" ? "signup" : "signin");
+
+function authMsg(text, kind) {
+  $("auth-msg").textContent = text;
+  $("auth-msg").className = "msg " + (kind || "");
+}
+
+$("auth-form").onsubmit = async e => {
+  e.preventDefault();
+  const email = $("email").value.trim();
+  const password = $("password").value;
+  const btn = $("auth-submit");
+  btn.disabled = true;
+  try {
+    if (authMode === "signup") {
+      const { data, error } = await sb.auth.signUp({
+        email, password, options: { data: { full_name: $("name").value.trim() } }
+      });
+      if (error) return authMsg(error.message, "err");
+      if (!data.session) return authMsg("Account created. Check your email to confirm it, then sign in. Your teacher will approve you after that.", "ok");
+      await gate();
+    } else {
+      const { error } = await sb.auth.signInWithPassword({ email, password });
+      if (error) return authMsg("Sign-in failed. Check your email and password.", "err");
+      await gate();
+    }
+  } finally {
+    btn.disabled = false;
+  }
+};
+
+$("signout").onclick = $("pending-signout").onclick = async () => {
+  await sb.auth.signOut();
+  USER = null;
+  setAuthMode("signin");
+  await gate();
+};
+
+async function gate() {
+  const { data: { session } } = await sb.auth.getSession();
+  if (!session) { USER = null; showView("auth"); return; }
+  USER = session.user;
+  $("account-email").textContent = USER.email;
+
+  const { data: profile, error } = await sb.from("profiles").select("approved").eq("id", USER.id).maybeSingle();
+  if (error || !profile || !profile.approved) { showView("pending"); return; }
+
+  showView("app");
+  await loadApp();
+}
+
+// ---------- Loading essays and past sessions ----------
+async function loadApp() {
+  const [essays, sessions] = await Promise.all([
+    sb.from("essays").select("*").order("id"),
+    sb.from("sessions").select("*").order("created_at", { ascending: false }).limit(300)
+  ]);
+  if (essays.error) {
+    $("essay").textContent = "Could not load the essays. Try refreshing the page.";
+    return;
+  }
+  ESSAYS = essays.data.map(r => ({
+    id: r.id, topic: r.topic, type: r.type, questionType: r.question_type, band: r.band,
+    title: r.title, prompt: r.prompt, focus: r.focus, vocab: r.vocab || [], text: r.text, words: r.words
+  }));
+  SESSIONS = (sessions.data || []).reverse().map(normalizeSession);
+  renderFilters();
+  refreshPicker();
+  renderAnalytics();
+}
+
+function normalizeSession(r) {
+  const essay = ESSAYS.find(e => e.id === r.essay_id);
+  return {
+    d: new Date(r.created_at).getTime(),
+    t: essay ? essay.title : r.essay_id,
+    wpm: r.wpm, acc: r.accuracy, miss: r.mistakes, missMap: r.miss_map || {}
+  };
+}
+
+// ---------- Filters and essay picker ----------
+function visible() {
+  return ESSAYS.filter(e =>
+    (filter.topic === "all" || e.topic === filter.topic) &&
+    (filter.type === "all" || e.type === filter.type) &&
+    (filter.band === "all" || e.band === filter.band));
+}
+
+function pillRow(containerId, key, options) {
+  $(containerId).innerHTML = options.map(([val, label]) =>
+    `<button type="button" data-k="${key}" data-v="${esc(val)}" aria-pressed="${filter[key] === val}">${esc(label)}</button>`).join("");
+}
+
+function renderFilters() {
+  const topics = [...new Set(ESSAYS.map(e => e.topic))];
+  const bands = [...new Set(ESSAYS.map(e => e.band))];
+  pillRow("f-topic", "topic", [["all", "All"], ...topics.map(t => [t, TOPIC_NAMES[t] || t])]);
+  pillRow("f-type", "type", [["all", "All"], ["opinion", "Opinion"], ["non-opinion", "Non-opinion"]]);
+  pillRow("f-band", "band", [["all", "All"], ...bands.map(b => [b, "Band " + b])]);
+  document.querySelectorAll("#f-topic button, #f-type button, #f-band button").forEach(b => {
+    b.onclick = () => { filter[b.dataset.k] = b.dataset.v; renderFilters(); refreshPicker(); };
+  });
+}
+
+function refreshPicker() {
+  const list = visible();
+  $("pick").innerHTML = list.map(e => `<option value="${esc(e.id)}">${esc(TOPIC_NAMES[e.topic] || e.topic)}: ${esc(e.title)} (${TYPE_NAMES[e.type]})</option>`).join("")
+    || `<option value="">No essays match these filters</option>`;
+  if (list.length && !(cur && list.includes(cur))) loadEssay(list[0].id);
+  else if (!list.length) {
+    cur = null;
+    ["essay", "meta", "prompt", "focus", "vocab", "wc"].forEach(id => $(id).innerHTML = "");
+  } else $("pick").value = cur.id;
+}
+
+function loadEssay(id) {
+  cur = ESSAYS.find(e => e.id === id);
+  if (!cur) return;
+  $("pick").value = cur.id;
+  $("meta").innerHTML = `<span class="tag">${esc(TOPIC_NAMES[cur.topic] || cur.topic)}</span><span class="tag">${TYPE_NAMES[cur.type]}</span><span class="tag">${esc(cur.questionType.replace(/-/g, " "))}</span><span class="tag band">Band ${esc(cur.band)}</span>`;
+  $("prompt").textContent = cur.prompt;
+  $("focus").textContent = "Grammar to watch: " + cur.focus;
+  $("vocab").innerHTML = cur.vocab.map(v => `<span>${esc(v)}</span>`).join("");
+  $("wc").textContent = `${cur.words} words`;
+  reset();
+}
+
+// ---------- Typing ----------
+function reset() {
+  typed = []; keys = 0; miss = 0; start = 0; end = 0; done = false; missMap = {};
+  $("result").classList.add("hidden");
+  render(); stats();
+}
+
+function render() {
+  if (!cur) return;
+  const t = cur.text;
+  let h = "";
+  for (let i = 0; i < t.length; i++) {
+    let cls = "";
+    if (i < typed.length) cls = typed[i].ok ? "ok" : "bad";
+    else if (i === typed.length && !done) cls = "cur";
+    const ch = t[i] === "\n" ? "\n" : esc(t[i]);
+    h += `<span class="${cls}">${ch}</span>`;
+  }
+  $("essay").innerHTML = h;
+}
+
+function stats() {
+  const ok = typed.filter(x => x.ok).length;
+  const elapsed = start ? (done ? end : Date.now()) - start : 0;
+  const mins = Math.max(elapsed / 60000, 1 / 60);
+  const wpm = start ? Math.round((ok / 5) / mins) : 0;
+  const acc = keys ? Math.round((keys - miss) / keys * 100) : 100;
+  const sec = Math.floor(elapsed / 1000);
+  $("s-time").textContent = `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, "0")}`;
+  $("s-wpm").textContent = wpm;
+  $("s-acc").textContent = acc + "%";
+  $("s-miss").textContent = miss;
+}
+
+document.addEventListener("keydown", e => {
+  if (!cur || done || $("view-app").classList.contains("hidden")) return;
+  if (["SELECT", "BUTTON", "INPUT", "TEXTAREA"].includes(e.target.tagName)) return;
+  if (e.key === "Backspace") { e.preventDefault(); typed.pop(); render(); stats(); return; }
+  let ch = null;
+  if (e.key === "Enter") ch = "\n";
+  else if (e.key === "Tab") return;
+  else if (e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey) ch = e.key;
+  if (ch === null) return;
+  e.preventDefault();
+  const t = cur.text;
+  if (typed.length >= t.length) return;
+  if (!start) start = Date.now();
+  const expected = t[typed.length];
+  const ok = ch === expected;
+  keys++;
+  if (!ok) {
+    miss++;
+    const k = expected === "\n" ? "Enter" : expected === " " ? "space" : expected;
+    missMap[k] = (missMap[k] || 0) + 1;
+  }
+  typed.push({ ok });
+  if (typed.length === t.length) finish();
+  render(); stats();
+});
+
+$("essay").addEventListener("click", () => $("essay").focus());
+
+async function finish() {
+  done = true; end = Date.now();
+  const ok = typed.filter(x => x.ok).length;
+  const mins = Math.max((end - start) / 60000, 1 / 60);
+  const wpm = Math.round((ok / 5) / mins);
+  const acc = Math.round((keys - miss) / keys * 100);
+  const secs = Math.round((end - start) / 1000);
+
+  const box = $("result");
+  box.innerHTML = `
+    <h2>Result: ${esc(cur.title)}</h2>
+    <div class="result-big">${wpm} WPM &middot; ${acc}% accuracy &middot; ${miss} mistake${miss === 1 ? "" : "s"}</div>
+    <div class="sub" style="margin:6px 0 12px">Time ${secs} seconds for ${cur.words} words. <span id="save-state">Saving...</span></div>
+    <div class="row"><button class="primary" id="again">Type it again</button><button id="next">Next essay</button></div>`;
+  box.classList.remove("hidden");
+  $("again").onclick = reset;
+  $("next").onclick = () => {
+    const list = visible();
+    const i = list.findIndex(x => x.id === cur.id);
+    loadEssay(list[(i + 1) % list.length].id);
+  };
+
+  const { data, error } = await sb.from("sessions").insert({
+    user_id: USER.id, essay_id: cur.id, wpm, accuracy: acc, mistakes: miss, seconds: secs, miss_map: missMap
+  }).select().single();
+  if (!error && data) {
+    SESSIONS.push(normalizeSession(data));
+    $("save-state").textContent = "Saved.";
+  } else {
+    $("save-state").textContent = "Could not save this result. Check your connection and type it again.";
+  }
+  renderAnalytics();
+}
+
+// ---------- Progress ----------
+function renderAnalytics() {
+  const h = SESSIONS;
+  const n = h.length;
+  const best = n ? Math.max(...h.map(x => x.wpm)) : 0;
+  const recent = h.slice(-10);
+  const avgWpm = recent.length ? Math.round(recent.reduce((a, x) => a + x.wpm, 0) / recent.length) : 0;
+  const avgAcc = recent.length ? Math.round(recent.reduce((a, x) => a + x.acc, 0) / recent.length) : 0;
+  $("summary").innerHTML = `
+    <div class="stat"><span>Essays typed</span><b>${n}</b></div>
+    <div class="stat"><span>Best WPM</span><b>${best}</b></div>
+    <div class="stat"><span>Avg WPM (last 10)</span><b>${avgWpm}</b></div>
+    <div class="stat"><span>Avg accuracy (last 10)</span><b>${avgAcc}%</b></div>`;
+
+  const last = h.slice(-15);
+  const max = Math.max(1, ...last.map(x => x.wpm));
+  $("bars").innerHTML = last.length ? last.map(x => `
+    <div class="bar-wrap" title="${esc(x.t)}: ${x.wpm} WPM, ${x.acc}% accuracy">
+      <div class="bar" style="height:${Math.max(4, x.wpm / max * 100)}%"></div>
+      <div class="bar-label">${x.wpm}</div>
+    </div>`).join("") : `<div class="sub">Finish an essay to see your speed here.</div>`;
+
+  const totals = {};
+  h.forEach(x => Object.entries(x.missMap || {}).forEach(([k, v]) => totals[k] = (totals[k] || 0) + v));
+  const top = Object.entries(totals).sort((a, b) => b[1] - a[1]).slice(0, 8);
+  $("missed").innerHTML = top.length ? top.map(([k, v]) => `<span class="chip">${esc(k)} <b>${v}</b></span>`).join("") : `<span class="sub">No mistakes recorded yet.</span>`;
+
+  $("hist").innerHTML = h.slice(-10).reverse().map(x => `
+    <tr><td>${new Date(x.d).toLocaleDateString()}</td><td>${esc(x.t)}</td><td>${x.wpm}</td><td>${x.acc}%</td><td>${x.miss}</td></tr>`).join("")
+    || `<tr><td colspan="5" class="sub">No sessions yet.</td></tr>`;
+}
+
+$("pick").onchange = e => loadEssay(e.target.value);
+$("restart").onclick = reset;
+$("clear").onclick = async () => {
+  const b = $("clear");
+  if (!b.dataset.armed) { b.dataset.armed = "1"; b.textContent = "Click again to confirm"; return; }
+  b.dataset.armed = ""; b.textContent = "Clear my history";
+  const { error } = await sb.from("sessions").delete().eq("user_id", USER.id);
+  if (!error) { SESSIONS = []; renderAnalytics(); }
+};
+setInterval(() => { if (start && !done) stats(); }, 500);
+
+// ---------- Start ----------
+sb.auth.onAuthStateChange((event) => {
+  if (event === "SIGNED_OUT") { USER = null; }
+});
+gate();
+</script>
+</body>
+</html>

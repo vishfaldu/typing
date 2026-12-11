@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Student Approvals</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap">
+<style>
+:root {
+  --bg: #f6f5f1; --fg: #1d1f1c; --mute: #6f736b; --card: #ffffff; --line: #e2e0d8;
+  --accent: #0f766e; --bad: #b91c1c; --warn: #92400e; --warnbg: #fef3c7;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #14171a; --fg: #ecebe6; --mute: #9ca39a; --card: #1d2226; --line: #2c3339;
+    --accent: #5eead4; --bad: #f87171; --warn: #fcd34d; --warnbg: #3a3420; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #14171a; --fg: #ecebe6; --mute: #9ca39a; --card: #1d2226; --line: #2c3339;
+  --accent: #5eead4; --bad: #f87171; --warn: #fcd34d; --warnbg: #3a3420; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: var(--bg); color: var(--fg);
+  font-family: Inter, system-ui, sans-serif; font-size: 15px; line-height: 1.5;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.wrap { max-width: 860px; margin: 0 auto; padding-block: 24px 48px; display: grid; gap: 16px; }
+h1 { font-size: 1.35rem; margin: 0; }
+h2 { font-size: 1rem; margin: 0 0 10px; }
+.sub { color: var(--mute); font-size: 0.9rem; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 18px; min-width: 0; }
+.row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.between { justify-content: space-between; }
+button, input {
+  font: inherit; color: var(--fg); background: var(--card); border: 1px solid var(--line);
+  border-radius: 8px; padding: 8px 12px; min-height: 40px;
+}
+button { cursor: pointer; }
+button.primary { background: var(--accent); color: #fff; border-color: transparent; font-weight: 600; }
+button[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); font-weight: 600; box-shadow: inset 0 0 0 1px var(--accent); }
+button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.field { display: grid; gap: 6px; }
+.field label { font-size: 0.85rem; color: var(--mute); }
+.field input { width: 100%; }
+.msg { font-size: 0.9rem; min-height: 1.2em; }
+.msg.err { color: var(--bad); }
+.msg.ok { color: var(--accent); }
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
+td, th { text-align: left; padding: 9px 6px; border-bottom: 1px solid var(--line); }
+th { color: var(--mute); font-weight: 600; font-size: 0.8rem; }
+.pill { display: inline-block; border-radius: 999px; padding: 2px 9px; font-size: 0.78rem; font-weight: 600; }
+.pill.wait { background: var(--warnbg); color: var(--warn); }
+.pill.ok { border: 1px solid var(--accent); color: var(--accent); }
+.hidden { display: none !important; }
+.count { font-variant-numeric: tabular-nums; color: var(--mute); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="row between">
+    <div>
+      <h1>Student approvals</h1>
+      <div class="sub">Approve a student here before they can open the essays.</div>
+    </div>
+    <a href="index.html" class="sub">Back to the practice page</a>
+  </header>
+
+  <!-- Sign in -->
+  <section id="view-login" class="card hidden">
+    <h2>Admin sign in</h2>
+    <form id="login-form" style="display:grid; gap:12px">
+      <div class="field"><label for="email">Email</label><input id="email" type="email" autocomplete="email" required></div>
+      <div class="field"><label for="password">Password</label><input id="password" type="password" autocomplete="current-password" required></div>
+      <div class="row"><button class="primary" type="submit">Sign in</button></div>
+      <div class="msg" id="login-msg" role="status"></div>
+    </form>
+  </section>
+
+  <section id="view-denied" class="card hidden">
+    <h2>Not authorised</h2>
+    <p class="sub" style="margin:0 0 12px">This account does not have admin access. Sign in with the teacher account.</p>
+    <button id="denied-signout">Sign out</button>
+  </section>
+
+  <section id="view-panel" class="card hidden">
+    <div class="row between" style="margin-bottom:12px">
+      <div class="row">
+        <button id="tab-waiting" aria-pressed="true">Waiting for approval <span class="count" id="n-waiting"></span></button>
+        <button id="tab-approved" aria-pressed="false">Approved <span class="count" id="n-approved"></span></button>
+        <button id="tab-all" aria-pressed="false">All</button>
+      </div>
+      <button id="refresh">Refresh</button>
+    </div>
+    <div class="msg" id="panel-msg" role="status" style="margin-bottom:8px"></div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Name</th><th>Email</th><th>Joined</th><th>Status</th><th></th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+  </section>
+</div>
+
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const sb = supabase.createClient(APP_CONFIG.url, APP_CONFIG.anonKey);
+let tab = "waiting";
+let PROFILES = [];
+
+function showView(name) {
+  ["login", "denied", "panel"].forEach(v => $("view-" + v).classList.toggle("hidden", v !== name));
+}
+
+async function start() {
+  const { data: { session } } = await sb.auth.getSession();
+  if (!session) { showView("login"); return; }
+  const { data: me, error } = await sb.from("profiles").select("is_admin").eq("id", session.user.id).maybeSingle();
+  if (error || !me || !me.is_admin) { showView("denied"); return; }
+  showView("panel");
+  await load();
+}
+
+async function load() {
+  const { data, error } = await sb.from("profiles")
+    .select("id, email, full_name, approved, created_at")
+    .order("created_at", { ascending: false });
+  if (error) { $("panel-msg").textContent = "Could not load students: " + error.message; $("panel-msg").className = "msg err"; return; }
+  PROFILES = data || [];
+  $("n-waiting").textContent = "(" + PROFILES.filter(p => !p.approved).length + ")";
+  $("n-approved").textContent = "(" + PROFILES.filter(p => p.approved).length + ")";
+  render();
+}
+
+function render() {
+  const list = PROFILES.filter(p =>
+    tab === "all" || (tab === "waiting" ? !p.approved : p.approved));
+  $("rows").innerHTML = list.map(p => `
+    <tr>
+      <td>${esc(p.full_name || "-")}</td>
+      <td>${esc(p.email)}</td>
+      <td>${new Date(p.created_at).toLocaleDateString()}</td>
+      <td>${p.approved ? '<span class="pill ok">Approved</span>' : '<span class="pill wait">Waiting</span>'}</td>
+      <td style="text-align:right">
+        <button data-id="${esc(p.id)}" data-approved="${p.approved}">${p.approved ? "Revoke" : "Approve"}</button>
+      </td>
+    </tr>`).join("") || `<tr><td colspan="5" class="sub">No students in this list.</td></tr>`;
+}
+
+["waiting", "approved", "all"].forEach(t => {
+  $("tab-" + t).onclick = () => {
+    tab = t;
+    ["waiting", "approved", "all"].forEach(x => $("tab-" + x).setAttribute("aria-pressed", x === t));
+    render();
+  };
+});
+
+$("rows").addEventListener("click", async e => {
+  const btn = e.target.closest("button[data-id]");
+  if (!btn) return;
+  const approve = btn.dataset.approved !== "true";
+  btn.disabled = true;
+  const { error } = await sb.from("profiles").update({ approved: approve }).eq("id", btn.dataset.id);
+  if (error) {
+    $("panel-msg").textContent = "Could not update: " + error.message;
+    $("panel-msg").className = "msg err";
+    btn.disabled = false;
+    return;
+  }
+  $("panel-msg").textContent = approve ? "Student approved." : "Access removed.";
+  $("panel-msg").className = "msg ok";
+  await load();
+});
+
+$("refresh").onclick = load;
+
+$("login-form").onsubmit = async e => {
+  e.preventDefault();
+  const { error } = await sb.auth.signInWithPassword({ email: $("email").value.trim(), password: $("password").value });
+  if (error) { $("login-msg").textContent = "Sign-in failed. Check your email and password."; $("login-msg").className = "msg err"; return; }
+  await start();
+};
+
+$("denied-signout").onclick = async () => { await sb.auth.signOut(); await start(); };
+
+start();
+</script>
+</body>
+</html>
